@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Find a TV show and browse its episodes by season.">
+    <title>Episode Index</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container wordmark">
+        <span class="brand-icon" aria-hidden="true"><span></span></span>
+        Episode Index
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="search-panel" aria-labelledby="page-title">
+        <div class="search-content">
+          <h1 id="page-title">Find a show.<br><span>See every episode.</span></h1>
+          <p>Look up a TV series and browse its episodes by season.</p>
+
+          <!-- One form handles both the Search button and the Enter key. -->
+          <form id="search-form" role="search" novalidate>
+            <label for="show-query">TV show title</label>
+            <div class="search-controls">
+              <div class="search-field">
+                <span class="search-icon" aria-hidden="true"></span>
+                <input id="show-query" name="query" type="search" placeholder="Search by title" required>
+              </div>
+              <button class="search-button" type="submit">Search</button>
+            </div>
+          </form>
+          <p class="example">Try <button id="example-search" type="button">The Big Bang Theory</button></p>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-large"></div>
+          <div class="orbit orbit-small"></div>
+          <div class="television">
+            <div class="screen"><span class="play-icon"></span></div>
+            <div class="tv-controls"><span></span><span></span></div>
+          </div>
+        </div>
+      </section>
+
+      <p id="status" class="status" role="status" aria-atomic="true"></p>
+
+      <section id="matches" class="results" aria-labelledby="matches-title" hidden>
+        <h2 id="matches-title" tabindex="-1">Search results</h2>
+        <p class="results-description">Choose a show to see its episodes.</p>
+        <ul id="show-list" class="show-list" role="list"></ul>
+      </section>
+
+      <section id="episodes" class="results" aria-labelledby="episodes-title" hidden>
+        <button id="back-to-results" class="back-button" type="button">← Back to results</button>
+        <h2 id="episodes-title" tabindex="-1"></h2>
+        <p id="episode-count" class="results-description"></p>
+        <div id="season-list" class="season-list"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      TV data and posters from <a href="https://www.tvmaze.com/">TVmaze</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>
+    </footer>
+  </body>
+</html>
