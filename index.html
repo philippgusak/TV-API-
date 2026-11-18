@@ -10,9 +10,14 @@
   </head>
   <body>
     <header class="site-header">
-      <div class="container wordmark">
-        <span class="brand-icon" aria-hidden="true"><span></span></span>
-        Episode Index
+      <div class="container header-content">
+        <div class="wordmark">
+          <span class="brand-icon" aria-hidden="true"><span></span></span>
+          Episode Index
+        </div>
+        <button id="open-watchlist" class="secondary-button" type="button">
+          Watchlist <span id="watchlist-count" class="watchlist-count" hidden></span>
+        </button>
       </div>
     </header>
 
@@ -56,11 +61,54 @@
 
       <section id="episodes" class="results" aria-labelledby="episodes-title" hidden>
         <button id="back-to-results" class="back-button" type="button">← Back to results</button>
-        <h2 id="episodes-title" tabindex="-1"></h2>
-        <p id="episode-count" class="results-description"></p>
+        <div class="show-overview">
+          <div id="overview-poster"></div>
+          <div class="overview-copy">
+            <h2 id="episodes-title" tabindex="-1"></h2>
+            <p id="show-meta" class="meta"></p>
+            <p id="show-summary" class="synopsis"></p>
+            <button id="save-show" class="secondary-button" type="button">Save to watchlist</button>
+          </div>
+        </div>
+
+        <details id="cast-panel" class="season cast-panel">
+          <summary class="season-heading"><span class="season-title">Cast</span></summary>
+          <p id="cast-status" class="status panel-status" role="status" aria-atomic="true"></p>
+          <button id="retry-cast" class="secondary-button cast-retry" type="button" hidden>Retry cast</button>
+          <ul id="cast-list" class="cast-list" role="list"></ul>
+        </details>
+
+        <div class="episodes-toolbar">
+          <div>
+            <h3>Episodes</h3>
+            <p id="episode-count" class="meta"></p>
+          </div>
+          <button id="next-unwatched" class="secondary-button" type="button" hidden>Next unwatched</button>
+        </div>
+        <p id="episodes-status" class="status" role="status" aria-atomic="true"></p>
+        <div id="episode-search" class="episode-search" hidden>
+          <label for="episode-query">Find an episode</label>
+          <input id="episode-query" type="search" placeholder="Title or S03E07" aria-controls="season-list">
+          <p id="episode-search-status" class="meta" role="status" aria-atomic="true"></p>
+        </div>
         <div id="season-list" class="season-list"></div>
       </section>
+
+      <section id="watchlist" class="results" aria-labelledby="watchlist-title" hidden>
+        <h2 id="watchlist-title" tabindex="-1">Your watchlist</h2>
+        <p id="empty-watchlist" class="results-description">Search for a show and save it to find it here.</p>
+        <ul id="watchlist-shows" class="show-list" role="list"></ul>
+      </section>
     </main>
+
+    <dialog id="actor-dialog" aria-labelledby="actor-title">
+      <div class="dialog-heading">
+        <h2 id="actor-title"></h2>
+        <form method="dialog"><button class="secondary-button" type="submit" autofocus>Close</button></form>
+      </div>
+      <p id="actor-status" class="status" role="status" aria-atomic="true"></p>
+      <ul id="actor-shows" class="show-list" role="list"></ul>
+    </dialog>
 
     <footer class="site-footer container">
       TV data and posters from <a href="https://www.tvmaze.com/">TVmaze</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>
