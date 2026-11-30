@@ -1,0 +1,16 @@
+# Local credentials. Keep an example file available for setup instructions.
+.env
+.env.*
+!.env.example
+
+# Dependencies and logs from local JavaScript tools.
+node_modules/
+*.log
+
+# Files created by Windows, macOS, and text editors.
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*.swo
+*~
