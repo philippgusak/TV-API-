@@ -34,6 +34,7 @@ const actorStatus = document.querySelector("#actor-status");
 const actorShows = document.querySelector("#actor-shows");
 
 let activeRequest;
+let pendingSearch;
 let actorRequest;
 let currentShow;
 const library = readLibrary();
@@ -70,7 +71,12 @@ async function fetchFromTVmaze(path, signal) {
       : "TVmaze could not complete the request. Please try again.");
   }
 
-  return response.json();
+  // All four endpoints used here return lists. An empty list is a valid result.
+  const data = await response.json();
+  if (!Array.isArray(data)) {
+    throw new Error("TVmaze returned an unexpected response. Please try again.");
+  }
+  return data;
 }
 
 function showRequestError(error, target = statusMessage) {
@@ -78,7 +84,9 @@ function showRequestError(error, target = statusMessage) {
 
   if (error.name === "TimeoutError") {
     message = "TVmaze took too long to respond. Please try again.";
-  } else if (error instanceof TypeError || error instanceof SyntaxError) {
+  } else if (error instanceof SyntaxError) {
+    message = "Could not read the data from TVmaze. Check your connection and try again.";
+  } else if (error instanceof TypeError) {
     message = "Could not get data from TVmaze. Check your connection and try again.";
   }
 
@@ -154,6 +162,7 @@ function renderEpisodes(view, episodes) {
   const seasons = new Map();
 
   for (const episode of episodes) {
+    episode.name = episode.name?.trim() || "Untitled episode";
     if (!seasons.has(episode.season)) seasons.set(episode.season, []);
     seasons.get(episode.season).push(episode);
   }
@@ -219,8 +228,8 @@ function makeEpisodeRow(view, episode) {
     if (checkbox.checked) view.watched.add(episode.id);
     else view.watched.delete(episode.id);
     library.watched[view.show.id] = [...view.watched];
-    saveLibrary();
     updateProgress(view);
+    saveLibrary();
   });
   watchedLabel.append(checkbox, "Watched");
 
@@ -288,6 +297,9 @@ function formatCount(count, noun) {
 
 function updateProgress(view) {
   const watched = view.rows.filter(({ episode }) => view.watched.has(episode.id)).length;
+  // Only update the count after a successful fetch. Keep historical IDs for later.
+  if (view.loaded && view.watched.size) library.counts[view.show.id] = watched;
+  if (!view.watched.size) delete library.counts[view.show.id];
   const episodeTotal = view.rows.length;
   const counts = [formatCount(view.groups.length, "season"), formatCount(episodeTotal, "episode")];
   if (watched > 0) counts.push(watched + " watched");
@@ -342,13 +354,17 @@ async function loadShow(show, goBack, backLabel = "Back to results") {
     const episodes = await fetchFromTVmaze("/shows/" + show.id + "/episodes", signal);
     if (signal.aborted) return;
 
+    const previousCount = library.counts[show.id];
+    view.loaded = true;
     if (episodes.length > 0) {
       renderEpisodes(view, episodes);
       episodeSearch.hidden = false;
       setStatus("", "", episodesStatus);
     } else {
+      updateProgress(view);
       setStatus("No episodes are available for " + show.name + ".", "notice", episodesStatus);
     }
+    if (previousCount !== library.counts[show.id]) saveLibrary();
   } catch (error) {
     if (!signal.aborted) showRequestError(error, episodesStatus);
   }
@@ -426,11 +442,28 @@ function readLibrary() {
   // Some browsers block storage for local files or private sessions.
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved?.shows) && saved.watched && typeof saved.watched === "object") return saved;
+    // Validate individual entries so a damaged record doesn't hide the other shows.
+    const shows = Array.isArray(saved?.shows) ? saved.shows.filter(show =>
+      Number.isSafeInteger(show?.id) && typeof show.name === "string" &&
+      [show.premiered, show.ended, show.summary].every(value => value == null || typeof value === "string") &&
+      (show.genres == null || Array.isArray(show.genres))
+    ) : [];
+    const watched = {};
+    for (const [showId, ids] of Object.entries(saved?.watched ?? {})) {
+      if (/^\d+$/.test(showId) && Array.isArray(ids)) {
+        watched[showId] = [...new Set(ids.filter(Number.isSafeInteger))];
+      }
+    }
+    const counts = {};
+    for (const id of Object.keys(watched)) {
+      const count = saved.counts?.[id];
+      if (Number.isInteger(count) && count >= 0 && count <= watched[id].length) counts[id] = count;
+    }
+    return { shows, watched, counts };
   } catch {
     // The app can still keep progress in memory for this session.
   }
-  return { shows: [], watched: {} };
+  return { shows: [], watched: {}, counts: {} };
 }
 
 function saveLibrary() {
@@ -455,7 +488,7 @@ function openWatchlist() {
   emptyWatchlist.hidden = library.shows.length > 0;
 
   for (const show of library.shows) {
-    const watched = library.watched[show.id]?.length ?? 0;
+    const watched = library.counts[show.id] ?? library.watched[show.id]?.length ?? 0;
     const subtitle = watched ? formatCount(watched, "episode") + " watched" : undefined;
     watchlistShows.append(makeShowCard(show, () => loadShow(show, openWatchlist, "Back to watchlist"), subtitle));
   }
@@ -469,12 +502,15 @@ searchForm.addEventListener("submit", async (event) => {
   const query = showQuery.value.trim();
 
   if (!query) {
+    // Clear only an unfinished title search. The current show's cast may still be loading.
+    if (pendingSearch === activeRequest) pendingSearch?.abort();
     setStatus("Enter a TV show title to search.", "error");
     showQuery.focus();
     return;
   }
 
   const signal = beginRequest();
+  pendingSearch = activeRequest;
   showSection(null);
   setStatus(`Searching for “${query}”…`, "loading");
 
@@ -493,6 +529,8 @@ searchForm.addEventListener("submit", async (event) => {
     }
   } catch (error) {
     if (!signal.aborted) showRequestError(error);
+  } finally {
+    if (pendingSearch?.signal === signal) pendingSearch = undefined;
   }
 });
 
