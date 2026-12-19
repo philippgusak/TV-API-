@@ -16,6 +16,7 @@
           Episode Index
         </div>
         <button id="open-watchlist" class="secondary-button" type="button">
+          <span class="bookmark-icon" aria-hidden="true"></span>
           Watchlist <span id="watchlist-count" class="watchlist-count" hidden></span>
         </button>
       </div>
@@ -23,32 +24,20 @@
 
     <main class="container">
       <section class="search-panel" aria-labelledby="page-title">
-        <div class="search-content">
-          <h1 id="page-title">Find a show.<br><span>See every episode.</span></h1>
-          <p>Look up a TV series and browse its episodes by season.</p>
+        <h1 id="page-title">Find a show.<br><em>See every episode.</em></h1>
 
-          <!-- One form handles both the Search button and the Enter key. -->
-          <form id="search-form" role="search" novalidate>
-            <label for="show-query">TV show title</label>
-            <div class="search-controls">
-              <div class="search-field">
-                <span class="search-icon" aria-hidden="true"></span>
-                <input id="show-query" name="query" type="search" placeholder="Search by title" required>
-              </div>
-              <button class="search-button" type="submit">Search</button>
+        <!-- One form handles both the Search button and the Enter key. -->
+        <form id="search-form" role="search" novalidate>
+          <label for="show-query">TV show title</label>
+          <div class="search-controls">
+            <div class="search-field">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input id="show-query" name="query" type="search" placeholder="Search by title" required>
             </div>
-          </form>
-          <p class="example">Try <button id="example-search" type="button">The Big Bang Theory</button></p>
-        </div>
-
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit orbit-large"></div>
-          <div class="orbit orbit-small"></div>
-          <div class="television">
-            <div class="screen"><span class="play-icon"></span></div>
-            <div class="tv-controls"><span></span><span></span></div>
+            <button class="search-button" type="submit">Search</button>
           </div>
-        </div>
+        </form>
+        <p class="example">Try <button id="example-search" type="button">The Big Bang Theory</button></p>
       </section>
 
       <p id="status" class="status" role="status" aria-atomic="true"></p>
@@ -83,14 +72,16 @@
             <h3>Episodes</h3>
             <p id="episode-count" class="meta"></p>
           </div>
-          <button id="next-unwatched" class="secondary-button" type="button" hidden>Next unwatched</button>
+          <div class="episode-actions">
+            <div id="episode-search" class="episode-search" hidden>
+              <label for="episode-query">Find an episode</label>
+              <input id="episode-query" type="search" placeholder="Title or S03E07" aria-controls="season-list">
+            </div>
+            <button id="next-unwatched" class="secondary-button" type="button" hidden>Next unwatched</button>
+          </div>
         </div>
         <p id="episodes-status" class="status" role="status" aria-atomic="true"></p>
-        <div id="episode-search" class="episode-search" hidden>
-          <label for="episode-query">Find an episode</label>
-          <input id="episode-query" type="search" placeholder="Title or S03E07" aria-controls="season-list">
-          <p id="episode-search-status" class="meta" role="status" aria-atomic="true"></p>
-        </div>
+        <p id="episode-search-status" class="meta filter-status" role="status" aria-atomic="true"></p>
         <div id="season-list" class="season-list"></div>
       </section>
 
