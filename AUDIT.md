@@ -35,6 +35,21 @@ The first clean copy passed 24 of 27 grouped checks and 4 of 6 follow-up checks.
 - Controlled simulations covered offline and timeout errors, HTTP 404, 429 and 503, invalid JSON, empty lists, missing metadata, image failure, numeric ordering, special characters, repeated credits, retry, overlapping requests and unavailable or malformed storage. No live rate limit was deliberately triggered.
 - Browser checks used the actual app over loopback HTTP. The initial workflow covered Enter and button search, cast navigation, season controls, back navigation and watched progress. After the redesign, Codex opened the 2007 show, filtered to S03E07, captured the displayed result and verified saved progress after reload at phone width. Test entries were removed.
 
+## Repeat audit · eb9a8ed · before public release
+
+Codex repeated the exact prompt below at the repository root in a separate read-only phase. It did not execute the app, change files, commit or push during the inspection.
+
+1. **Confirmed issues** — No outstanding publication blocker in the files. The working tree was clean. All 12 intended files were tracked, including the screenshot and fonts. The README covered the required topics and all relative links resolved.
+2. **Possible concerns** — A pattern scan of 16 distinct text versions across six commits found no apparent credentials, personal email addresses or private paths. Author and committer addresses used GitHub no-reply. The screenshot had no EXIF entries. These checks cannot rule out every sensitive value.
+3. **Recommended action** — Publish the reviewed main branch and repeat the access check without credentials. No additional configuration example or package manifest was needed. Git ignored sample environment, dependency and log paths.
+4. **Unverified during inspection** — Public access was still pending. Runtime behavior was checked separately.
+
+## Publication and independent download · 19 December 2026
+
+After the inspection, the reviewed version was pushed and the repository was made public. The [repository](https://github.com/philippgusak/TV-API-) and raw README both returned HTTP 200 without authentication. A fresh HTTPS clone with the credential helper disabled checked out `eb9a8ed` on main. The optional Python 3 server on port 8000 returned HTTP 200 for the page, script and stylesheet.
+
+The public clone passed all 27 main checks and six follow-up checks with no reported DOM errors. All six live API requests returned HTTP 200 again. The clone remained clean. This entry records the outcome after publication.
+
 ## Remaining limits
 
 The review covers this project only. The endpoint samples cannot establish the quality of every TVmaze record. Native double-click behavior and persistence across all browsers were not verified. File storage policies vary. The browser test used local HTTP. No earlier pre-publication audit is claimed.
